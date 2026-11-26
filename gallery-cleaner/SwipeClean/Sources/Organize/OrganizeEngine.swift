@@ -195,7 +195,8 @@ final class OrganizeEngine: ObservableObject {
 
     private func scan(classifier: ClaudeClassifier?) async {
         var index = 0
-        let chunkSize = ClaudeClassifier.batchSize
+        // Claude needs full batches; on the device smaller chunks keep the live screen moving.
+        let chunkSize = classifier != nil ? ClaudeClassifier.batchSize : 8
         let slowDown = AppEnvironment.isUITesting
 
         func nextChunk() -> [WorkItem]? {
@@ -253,7 +254,7 @@ final class OrganizeEngine: ObservableObject {
                     analysis = failed
                 }
             }
-            if slowDown { try? await Task.sleep(nanoseconds: 250_000_000) }
+            if slowDown { try? await Task.sleep(nanoseconds: 400_000_000) }
             guard let analysis else { continue }
             results.append(WorkResult(id: item.meta.id, analysis: analysis, preview: preview, fresh: item.cached == nil))
             if let jpeg { jpegs.append((resultIndex: results.count - 1, data: jpeg)) }

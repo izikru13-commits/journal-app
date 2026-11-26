@@ -63,7 +63,7 @@ final class OrganizeUITests: XCTestCase {
 
         // The UI-test build slows the scan down so the animation can be captured.
         XCTAssertTrue(app.staticTexts["organize.scanned"].waitForExistence(timeout: 10))
-        sleep(2)
+        sleep(4)
         snap("22-organize-scanning")
 
         let done = app.staticTexts["organize.doneTitle"]
@@ -74,7 +74,9 @@ final class OrganizeUITests: XCTestCase {
         // The planted near-duplicate and blurred copy must be suggested for deletion.
         let delete = app.buttons["organize.delete"]
         XCTAssertTrue(delete.waitForExistence(timeout: 5), "the duplicate and the blurry copy should be found")
-        XCTAssertTrue(delete.label.hasPrefix("מחק 2 "), "exactly the two planted photos: \(delete.label)")
+        // SwiftUI wraps interpolated values in invisible direction marks (U+2068 / U+2069).
+        let label = delete.label.filter { $0 != "\u{2068}" && $0 != "\u{2069}" }
+        XCTAssertTrue(label.hasPrefix("מחק 2 "), "exactly the two planted photos: \(label)")
 
         let album = app.buttons.matching(identifier: "organize.album").firstMatch
         XCTAssertTrue(album.waitForExistence(timeout: 5))

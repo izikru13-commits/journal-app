@@ -188,7 +188,7 @@ struct OrganizeReviewView: View {
                 .accessibilityIdentifier("organize.close")
 
             if !engine.deletionIDs.isEmpty {
-                Text("iOS יבקש אישור. מה שנמחק נשאר 30 יום ב״נמחקו לאחרונה״.")
+                Text("לפני המחיקה יופיע אישור של iOS. מה שנמחק נשאר 30 יום ב״נמחקו לאחרונה״.")
                     .font(.caption2)
                     .foregroundStyle(Theme.subtle)
             }
