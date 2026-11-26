@@ -114,12 +114,13 @@ final class OrganizeUITests: XCTestCase {
         // The link is near the bottom of the settings list, which only builds rows on screen.
         for _ in 0..<4 where !privacy.waitForExistence(timeout: 1) { app.swipeUp() }
         XCTAssertTrue(privacy.waitForExistence(timeout: 5))
+        sleep(1) // let the list stop scrolling, or the tap can land on the next row
         privacy.tap()
+        sleep(2)
+        snap("28-privacy-policy")
         // Section titles are headers for VoiceOver, so match the page by its title (or any element type).
         let opened = app.navigationBars["מדיניות פרטיות"].waitForExistence(timeout: 5)
             || app.descendants(matching: .any)["בקצרה"].waitForExistence(timeout: 3)
         XCTAssertTrue(opened, "the privacy policy page should open from Settings")
-        sleep(1)
-        snap("28-privacy-policy")
     }
 }
