@@ -5,6 +5,7 @@ import SwiftUI
 struct OrganizeScanView: View {
     @ObservedObject var engine: OrganizeEngine
     let onClose: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
 
@@ -135,7 +136,7 @@ struct OrganizeScanView: View {
 
     private func flightsLayer(_ frames: [String: CGRect]) -> some View {
         ZStack {
-            ForEach(engine.flights) { flight in
+            ForEach(reduceMotion ? [] : engine.flights) { flight in
                 if let from = frames["orb"], let to = frames[flight.key.id] {
                     FlightView(image: flight.image,
                                from: CGPoint(x: from.midX, y: from.midY),
@@ -176,7 +177,6 @@ struct FlightView: View {
             .frame(width: 46, height: 46)
             .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(.white.opacity(0.8), lineWidth: 1))
-            .shadow(color: Theme.glow.opacity(0.8), radius: 8)
             .scaleEffect(arrived ? 0.35 : 1)
             .opacity(arrived ? 0.15 : 1)
             .position(arrived ? to : from)
@@ -255,13 +255,18 @@ private struct StackedThumb: ViewModifier {
 
 /// A glowing sphere with tilted rings and photo thumbnails orbiting it in 3D-ish perspective.
 struct OrbView: View {
+    /// Square thumbnails (see `OrganizeEngine.squareThumbnail`), so they can be drawn without clipping.
     let images: [UIImage]
     var spinning = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !spinning)) { timeline in
+        // A never-ending animation keeps XCUITest from ever seeing the app idle, so UI tests get a still frame.
+        let animate = spinning && !reduceMotion && !AppEnvironment.isUITesting
+        TimelineView(.animation(minimumInterval: 1.0 / 24, paused: !animate)) { timeline in
             Canvas { context, size in
-                OrbView.draw(&context, size: size, time: timeline.date.timeIntervalSinceReferenceDate, images: images)
+                let time = animate ? timeline.date.timeIntervalSinceReferenceDate : 1.5
+                OrbView.draw(&context, size: size, time: time, images: images)
             }
         }
         .environment(\.layoutDirection, .leftToRight)
@@ -307,12 +312,11 @@ struct OrbView: View {
                        with: .color(Theme.glow.opacity(0.4 - Double(k) * 0.1)), lineWidth: 1.4)
         }
 
-        // Glow + sphere.
-        ctx.drawLayer { layer in
-            layer.addFilter(.blur(radius: radius * 0.6))
-            let glow = CGRect(x: c.x - radius * 1.5, y: c.y - radius * 1.5, width: radius * 3, height: radius * 3)
-            layer.fill(Path(ellipseIn: glow), with: .color(Theme.glow.opacity(0.5)))
-        }
+        // Glow (a radial gradient: a blur filter every frame is far too expensive) + sphere.
+        let glow = CGRect(x: c.x - radius * 1.9, y: c.y - radius * 1.9, width: radius * 3.8, height: radius * 3.8)
+        ctx.fill(Path(ellipseIn: glow),
+                 with: .radialGradient(Gradient(colors: [Theme.glow.opacity(0.55), Theme.glow.opacity(0)]),
+                                       center: c, startRadius: radius * 0.8, endRadius: radius * 1.9))
         let sphere = CGRect(x: c.x - radius, y: c.y - radius, width: radius * 2, height: radius * 2)
         let gradient = Gradient(colors: [.white,
                                          Color(red: 0.55, green: 0.90, blue: 1.0),
@@ -332,14 +336,8 @@ struct OrbView: View {
 
     private static func drawOrbiter(_ o: Orbiter, in ctx: GraphicsContext) {
         var layer = ctx
-        let square = CGRect(x: o.center.x - o.side / 2, y: o.center.y - o.side / 2, width: o.side, height: o.side)
         layer.opacity = 0.45 + 0.55 * Double((o.depth + 1) / 2)
-        layer.clip(to: Path(roundedRect: square, cornerRadius: 4))
-        // Aspect-fill the square.
-        let w = max(o.image.size.width, 1)
-        let h = max(o.image.size.height, 1)
-        let fill = max(o.side / w, o.side / h)
-        let rect = CGRect(x: o.center.x - w * fill / 2, y: o.center.y - h * fill / 2, width: w * fill, height: h * fill)
-        layer.draw(Image(uiImage: o.image), in: rect)
+        let square = CGRect(x: o.center.x - o.side / 2, y: o.center.y - o.side / 2, width: o.side, height: o.side)
+        layer.draw(Image(uiImage: o.image), in: square)
     }
 }

@@ -62,6 +62,7 @@ jobs:
 
   test:
     runs-on: macos-15
+    timeout-minutes: 25
     permissions:
       contents: write
     defaults:

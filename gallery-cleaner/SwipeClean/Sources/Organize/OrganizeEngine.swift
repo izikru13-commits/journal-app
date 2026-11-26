@@ -242,7 +242,7 @@ final class OrganizeEngine: ObservableObject {
             if analysis == nil || item.needsClaude {
                 if let image = loadImage(item.asset) {
                     if analysis == nil { analysis = analyze(image, meta: item.meta, asset: item.asset) }
-                    preview = scaled(image, maxSide: 120)
+                    preview = squareThumbnail(image, side: 96)
                     if item.needsClaude && classifier != nil {
                         jpeg = scaled(image, maxSide: ClaudeClassifier.thumbnailSide).jpegData(compressionQuality: 0.6)
                     }
@@ -352,7 +352,7 @@ final class OrganizeEngine: ObservableObject {
             live[key] = s
         }
         orbitBuffer.append(preview)
-        if orbitBuffer.count > 36 { orbitBuffer.removeFirst(orbitBuffer.count - 36) }
+        if orbitBuffer.count > 24 { orbitBuffer.removeFirst(orbitBuffer.count - 24) }
         pendingFlight = Flight(image: preview, key: key)
     }
 
@@ -627,6 +627,21 @@ final class OrganizeEngine: ObservableObject {
         a.onDevice = CategoryMapper.category(for: vision)
         a.size = PhotoLibraryService.fileSize(of: asset)
         return a
+    }
+
+    /// A centered, aspect-filled square crop (for the orbit, flights and album card stacks).
+    nonisolated static func squareThumbnail(_ image: CGImage, side: CGFloat) -> UIImage {
+        let w = CGFloat(image.width)
+        let h = CGFloat(image.height)
+        let scale = side / max(1, min(w, h))
+        let drawn = CGSize(width: w * scale, height: h * scale)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { _ in
+            UIImage(cgImage: image).draw(in: CGRect(x: (side - drawn.width) / 2, y: (side - drawn.height) / 2,
+                                                    width: drawn.width, height: drawn.height))
+        }
     }
 
     nonisolated static func scaled(_ image: CGImage, maxSide: CGFloat) -> UIImage {
