@@ -111,10 +111,14 @@ final class OrganizeUITests: XCTestCase {
         app.buttons["הגדרות"].tap()
         // A NavigationLink in a settings list is a cell, not a button, on recent iOS: match any element type.
         let privacy = app.descendants(matching: .any).matching(identifier: "settings.privacy").firstMatch
-        // The link is near the bottom of the settings list, which only builds rows on screen.
-        for _ in 0..<4 where !privacy.waitForExistence(timeout: 1) { app.swipeUp() }
+        // The link is at the bottom of the settings list, half off screen at first: scroll it fully into view.
+        app.swipeUp()
+        sleep(1)
+        for _ in 0..<3 where !(privacy.exists && privacy.isHittable) {
+            app.swipeUp()
+            sleep(1)
+        }
         XCTAssertTrue(privacy.waitForExistence(timeout: 5))
-        sleep(1) // let the list stop scrolling, or the tap can land on the next row
         privacy.tap()
         sleep(2)
         snap("28-privacy-policy")
