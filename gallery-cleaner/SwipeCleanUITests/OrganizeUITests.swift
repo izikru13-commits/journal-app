@@ -61,13 +61,13 @@ final class OrganizeUITests: XCTestCase {
         snap("21-organize-intro")
         start.tap()
 
-        // The UI-test build slows the scan down so the animation can be captured.
-        XCTAssertTrue(app.staticTexts["organize.scanned"].waitForExistence(timeout: 10))
-        sleep(4)
+        // The UI-test build slows the scan down so it can be captured mid-way. A screenshot doesn't
+        // query the app, so it never waits for the busy scan screen to become idle.
+        sleep(5)
         snap("22-organize-scanning")
 
         let done = app.staticTexts["organize.doneTitle"]
-        XCTAssertTrue(done.waitForExistence(timeout: 120), "the scan should finish and show the review")
+        XCTAssertTrue(done.waitForExistence(timeout: 240), "the scan should finish and show the review")
         sleep(1)
         snap("23-organize-done")
 

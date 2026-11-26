@@ -142,6 +142,8 @@ jobs:
                                  check=False, capture_output=True)
           PY
           grep -E "Test Case .*(passed|failed)|Executed|error:|TEST (SUCCEEDED|FAILED)" test.log > "$OUT/summary.txt" || true
+          # UI-test activity (what XCTest waited for, with timings) for debugging failures.
+          grep -E "^ *t = |Test Case|error:" test.log > "$OUT/activity.txt" || true
           echo "commit: $GITHUB_SHA" >> "$OUT/summary.txt"
           cd "$OUT"
           git init -q -b test-screenshots

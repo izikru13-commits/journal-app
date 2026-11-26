@@ -136,7 +136,8 @@ struct OrganizeScanView: View {
 
     private func flightsLayer(_ frames: [String: CGRect]) -> some View {
         ZStack {
-            ForEach(reduceMotion ? [] : engine.flights) { flight in
+            // No flights with Reduce Motion, nor in UI tests (constant animation keeps XCUITest waiting for idle).
+            ForEach(reduceMotion || AppEnvironment.isUITesting ? [] : engine.flights) { flight in
                 if let from = frames["orb"], let to = frames[flight.key.id] {
                     FlightView(image: flight.image,
                                from: CGPoint(x: from.midX, y: from.midY),
