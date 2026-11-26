@@ -1,0 +1,80 @@
+Test Case '-[SwipeCleanTests.AlbumAssignerTests testAlbumKeyIgnoresTripForOtherKinds]' passed (0.005 seconds).
+Test Case '-[SwipeCleanTests.AlbumAssignerTests testBlurIsIgnoredForScreenshotsVideosAndDocuments]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.AlbumAssignerTests testClaudeSpecificCategoriesBeatScreenshotsAndTrips]' passed (0.000 seconds).
+Test Case '-[SwipeCleanTests.AlbumAssignerTests testDeletionComesFirst]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.AlbumAssignerTests testFallsBackToClaudeThenOnDevice]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.AlbumAssignerTests testTripsBeatGeneralCategories]' passed (0.000 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.007 (0.011) seconds
+Test Case '-[SwipeCleanTests.CategoryMapperTests testCaptions]' passed (0.004 seconds).
+Test Case '-[SwipeCleanTests.CategoryMapperTests testMappedLabelsExistInVision]' passed (0.108 seconds).
+Test Case '-[SwipeCleanTests.CategoryMapperTests testRules]' passed (0.001 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.113 (0.285) seconds
+Test Case '-[SwipeCleanTests.ClaudeClassifierTests testBadKeyStopsImmediately]' passed (0.039 seconds).
+Test Case '-[SwipeCleanTests.ClaudeClassifierTests testBadRequestCarriesTheMessage]' passed (0.004 seconds).
+Test Case '-[SwipeCleanTests.ClaudeClassifierTests testCostEstimate]' passed (0.002 seconds).
+Test Case '-[SwipeCleanTests.ClaudeClassifierTests testHaikuHasNoFallback]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.ClaudeClassifierTests testParseRefusalAndGarbage]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.ClaudeClassifierTests testParseResults]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.ClaudeClassifierTests testRequestBodyAndHeaders]' passed (0.002 seconds).
+Test Case '-[SwipeCleanTests.ClaudeClassifierTests testRetriesRateLimitThenSucceeds]' passed (0.005 seconds).
+Test Case '-[SwipeCleanTests.ClaudeClassifierTests testSchemaListsEveryClaudeCategory]' passed (0.001 seconds).
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.057 (0.059) seconds
+Test Case '-[SwipeCleanTests.DuplicateIndexTests testDifferentColorsAreNotGrouped]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.DuplicateIndexTests testDifferentPhotosAreNotGrouped]' passed (0.018 seconds).
+Test Case '-[SwipeCleanTests.DuplicateIndexTests testFavoriteIsAlwaysKept]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.DuplicateIndexTests testFlatFramesAreIgnored]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.DuplicateIndexTests testNearIdenticalPhotosGroupAndKeepTheBiggest]' passed (0.002 seconds).
+Test Case '-[SwipeCleanTests.DuplicateIndexTests testScreenshotsOnlyMatchExactCopies]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.DuplicateIndexTests testSharperWinsWhenSameSize]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.DuplicateIndexTests testVideosNeedTheSameLength]' passed (0.001 seconds).
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.024 (0.046) seconds
+Test Case '-[SwipeCleanTests.FormatTests testBytes]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.FormatTests testHebrewDate]' passed (0.002 seconds).
+Test Case '-[SwipeCleanTests.FormatTests testNumberAndDuration]' passed (0.001 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Case '-[SwipeCleanTests.ImageMetricsTests testBlurredPhotoIsBlurryAndSharpIsNot]' passed (1.434 seconds).
+Test Case '-[SwipeCleanTests.ImageMetricsTests testDifferentImagesAreNotDuplicates]' passed (0.121 seconds).
+Test Case '-[SwipeCleanTests.ImageMetricsTests testFingerprintCodableRoundTrip]' passed (0.009 seconds).
+Test Case '-[SwipeCleanTests.ImageMetricsTests testFlatImageIsNotBlurry]' passed (0.025 seconds).
+Test Case '-[SwipeCleanTests.ImageMetricsTests testResizedCopyIsDuplicate]' passed (0.014 seconds).
+Test Case '-[SwipeCleanTests.ImageMetricsTests testSameImageHasSameFingerprint]' passed (0.013 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 1.618 (1.619) seconds
+Test Case '-[SwipeCleanTests.OrganizeStoreTests testCacheFileIsExcludedFromBackup]' passed (0.005 seconds).
+Test Case '-[SwipeCleanTests.OrganizeStoreTests testPruneDropsDeletedPhotos]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.OrganizeStoreTests testResetForgetsPhotosButKeepsSettingsAndAlbums]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.OrganizeStoreTests testSettingsAndCacheSurviveRelaunch]' passed (0.013 seconds).
+Test Case '-[SwipeCleanTests.OrganizeStoreTests testStartFreshWipesTheFile]' passed (0.002 seconds).
+Test Case '-[SwipeCleanTests.OrganizeStoreTests testTolerantDecodingKeepsWhatItCan]' passed (0.002 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.024 (0.036) seconds
+Test Case '-[SwipeCleanTests.ProgressStoreTests testCommittingDeletionsUpdatesTotals]' passed (0.002 seconds).
+Test Case '-[SwipeCleanTests.ProgressStoreTests testCommittingFavorites]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.ProgressStoreTests testCorruptFileStartsFresh]' passed (0.003 seconds).
+Test Case '-[SwipeCleanTests.ProgressStoreTests testDecodingIsTolerantToMissingFields]' passed (0.010 seconds).
+Test Case '-[SwipeCleanTests.ProgressStoreTests testDropMissingPending]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.ProgressStoreTests testLastSevenDays]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.ProgressStoreTests testMarkTodayComplete]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.ProgressStoreTests testProgressPersistsAcrossLaunches]' passed (0.007 seconds).
+Test Case '-[SwipeCleanTests.ProgressStoreTests testReachingDailyGoalCompletesDay]' passed (0.010 seconds).
+Test Case '-[SwipeCleanTests.ProgressStoreTests testRecordKeepDeleteFavorite]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.ProgressStoreTests testRescueKeepsItemReviewed]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.ProgressStoreTests testResetKeepsSettings]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.ProgressStoreTests testStreakCountsConsecutiveDaysIncludingToday]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.ProgressStoreTests testStreakSurvivesUntilTodayIsDone]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.ProgressStoreTests testUndoRevertsDecision]' passed (0.001 seconds).
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.041 (0.047) seconds
+Test Case '-[SwipeCleanTests.TripClustererTests testHomeIsTheMostPhotographedArea]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.TripClustererTests testNoTripsWithTooFewLocations]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.TripClustererTests testSameNamedTripsGetTheirYear]' passed (0.001 seconds).
+Test Case '-[SwipeCleanTests.TripClustererTests testTripsAreSplitByGapsAndBigJumps]' passed (0.001 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.003 (0.014) seconds
+	 Executed 60 tests, with 0 failures (0 unexpected) in 1.889 (2.124) seconds
+	 Executed 60 tests, with 0 failures (0 unexpected) in 1.889 (2.127) seconds
+Test Case '-[SwipeCleanUITests.OrganizeUITests testSmartOrganizeFlow]' passed (106.055 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 106.055 (106.056) seconds
+Test Case '-[SwipeCleanUITests.SwipeCleanUITests testFullCleaningFlow]' passed (63.628 seconds).
+Test Case '-[SwipeCleanUITests.SwipeCleanUITests testProgressContinuesAfterRelaunch]' passed (22.373 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 86.001 (86.004) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 192.057 (192.062) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 192.057 (192.064) seconds
+** TEST SUCCEEDED **
+commit: 4c64291ec4a8429034730aa483a157613b89fb2d
