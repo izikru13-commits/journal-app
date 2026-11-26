@@ -18,10 +18,21 @@ jobs:
       run:
         working-directory: gallery-cleaner
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: |
+          # Pinned release; Homebrew's current version only if the download fails.
+          VERSION=2.46.0
+          if curl -fsSL -o /tmp/xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/download/$VERSION/xcodegen.zip" \
+             && unzip -q -o /tmp/xcodegen.zip -d /tmp/xcodegen \
+             && BIN=$(find /tmp/xcodegen -type f -name xcodegen -perm -u+x | head -1) && [ -n "$BIN" ]; then
+            echo "$(dirname "$BIN")" >> "$GITHUB_PATH"
+            "$BIN" --version
+          else
+            echo "::warning::Could not download XcodeGen $VERSION, using Homebrew's version"
+            brew install xcodegen
+          fi
 
       - name: Generate Xcode project
         run: xcodegen generate
@@ -39,6 +50,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             build 2>&1 | tee build.log | grep -E "error:|warning: .*(Sources)|BUILD (SUCCEEDED|FAILED)" || true
           test -d build/Build/Products/Release-iphoneos/SwipeClean.app
+          # App Store Connect rejects apps that use required-reason APIs without a privacy manifest.
+          test -f build/Build/Products/Release-iphoneos/SwipeClean.app/PrivacyInfo.xcprivacy
 
       - name: Package IPA
         run: |
@@ -47,13 +60,13 @@ jobs:
           zip -qry SwipeClean.ipa Payload
 
       - name: Upload IPA
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: SwipeClean-ipa
           path: gallery-cleaner/SwipeClean.ipa
 
       - name: Upload Xcode project (for opening on a Mac)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: SwipeClean-xcode-project
           path: |
@@ -69,10 +82,21 @@ jobs:
       run:
         working-directory: gallery-cleaner
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: |
+          # Pinned release; Homebrew's current version only if the download fails.
+          VERSION=2.46.0
+          if curl -fsSL -o /tmp/xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/download/$VERSION/xcodegen.zip" \
+             && unzip -q -o /tmp/xcodegen.zip -d /tmp/xcodegen \
+             && BIN=$(find /tmp/xcodegen -type f -name xcodegen -perm -u+x | head -1) && [ -n "$BIN" ]; then
+            echo "$(dirname "$BIN")" >> "$GITHUB_PATH"
+            "$BIN" --version
+          else
+            echo "::warning::Could not download XcodeGen $VERSION, using Homebrew's version"
+            brew install xcodegen
+          fi
 
       - name: Generate Xcode project
         run: xcodegen generate
@@ -116,7 +140,7 @@ jobs:
 
       - name: Upload screenshots and test log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: SwipeClean-test-results
           path: |

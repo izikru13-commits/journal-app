@@ -66,6 +66,7 @@ struct AssetPreview: View {
                     .padding(12)
                     .background(.ultraThinMaterial, in: Circle())
             }
+            .accessibilityLabel("סגור")
             .padding()
         }
     }

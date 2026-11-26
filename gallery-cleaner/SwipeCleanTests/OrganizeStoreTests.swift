@@ -54,6 +54,40 @@ final class OrganizeStoreTests: XCTestCase {
     }
 
     @MainActor
+    func testResetForgetsPhotosButKeepsSettingsAndAlbums() {
+        let store = OrganizeStore(fileURL: tempURL(), startFresh: true)
+        store.storeAnalyses(["a": AssetAnalysis()])
+        store.update {
+            $0.placeNames["k"] = "אתונה"
+            $0.lastRun = Date()
+            $0.lastAlbumCount = 4
+            $0.useClaude = true
+            $0.claudeModel = .haiku
+            $0.createdAlbums["טיול · אתונה"] = "album-id"
+            $0.folderID = "folder-id"
+        }
+        store.resetCache()
+        XCTAssertTrue(store.data.analyses.isEmpty)
+        XCTAssertTrue(store.data.placeNames.isEmpty)
+        XCTAssertNil(store.data.lastRun)
+        XCTAssertEqual(store.data.lastAlbumCount, 0)
+        XCTAssertTrue(store.data.useClaude)
+        XCTAssertEqual(store.data.claudeModel, .haiku)
+        XCTAssertEqual(store.data.createdAlbums["טיול · אתונה"], "album-id", "a later run must top up, not duplicate")
+        XCTAssertEqual(store.data.folderID, "folder-id")
+    }
+
+    @MainActor
+    func testCacheFileIsExcludedFromBackup() throws {
+        let url = tempURL()
+        let store = OrganizeStore(fileURL: url, startFresh: true)
+        store.update { $0.useClaude = true }
+        store.waitForSave()
+        let values = try url.resourceValues(forKeys: [.isExcludedFromBackupKey])
+        XCTAssertEqual(values.isExcludedFromBackup, true)
+    }
+
+    @MainActor
     func testStartFreshWipesTheFile() {
         let url = tempURL()
         let store = OrganizeStore(fileURL: url, startFresh: true)

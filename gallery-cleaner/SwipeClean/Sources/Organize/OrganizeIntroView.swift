@@ -11,6 +11,11 @@ struct OrganizeIntroView: View {
     @State private var total = 0
     @State private var useClaude = false
     @State private var hasKey = false
+    @State private var confirmCost = false
+    @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = 46
+
+    /// Above this estimate the user confirms before Claude starts (billed to their Anthropic account).
+    private let confirmAboveDollars = 1.0
 
     var body: some View {
         ZStack {
@@ -29,6 +34,7 @@ struct OrganizeIntroView: View {
                             .padding(12)
                             .background(.ultraThinMaterial, in: Circle())
                     }
+                    .accessibilityLabel("סגור")
                     .accessibilityIdentifier("organize.introClose")
                 }
                 Spacer()
@@ -38,11 +44,13 @@ struct OrganizeIntroView: View {
                     .foregroundStyle(Theme.subtle)
                 VStack(spacing: 0) {
                     Text("\(Format.number(total)) תמונות.")
-                        .font(.system(size: 46, weight: .heavy, design: .rounded))
+                        .font(.system(size: heroSize, weight: .heavy, design: .rounded))
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                     Text("בלי שום סדר.")
-                        .font(.system(size: 46, weight: .heavy, design: .rounded))
+                        .font(.system(size: heroSize, weight: .heavy, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                         .foregroundStyle(Theme.aurora)
                 }
                 Text("ממיין את כל הגלריה לאלבומים – טיולים, אנשים, מסמכים, צילומי מסך ועוד – ומוצא כפילויות ותמונות מטושטשות שאפשר למחוק.")
@@ -55,12 +63,24 @@ struct OrganizeIntroView: View {
                 Spacer()
 
                 Button {
-                    onStart(useClaude && hasKey)
+                    if useClaude && hasKey && claudeCost >= confirmAboveDollars {
+                        confirmCost = true
+                    } else {
+                        onStart(useClaude && hasKey)
+                    }
                 } label: {
-                    Label("סדר לי את הגלריה", systemImage: "sparkles")
+                    Label("התחל סידור חכם", systemImage: "sparkles")
                 }
                 .buttonStyle(GlowButtonStyle())
                 .accessibilityIdentifier("organize.start")
+                .confirmationDialog("הערכת עלות: \(ClaudeClassifier.formatCost(claudeCost))", isPresented: $confirmCost,
+                                    titleVisibility: .visible) {
+                    Button("להתחיל עם Claude") { onStart(true) }
+                    Button("למיין על המכשיר, בחינם") { onStart(false) }
+                    Button("ביטול", role: .cancel) {}
+                } message: {
+                    Text("העלות תחויב בחשבון Anthropic שלך. כדאי להגדיר תקרת הוצאה חודשית ב-Anthropic Console.")
+                }
 
                 Text("שום דבר לא נמחק או זז בלי אישור שלך")
                     .font(.caption)
@@ -100,12 +120,20 @@ struct OrganizeIntroView: View {
         }
     }
 
-    private var claudeEstimate: String {
+    /// Photos that would be sent to Claude (the rest already have a cached answer).
+    private var claudePhotos: Int {
         let cached = organize.data.analyses.values.filter { $0.claude != nil }.count
-        let photos = max(0, total - cached)
+        return max(0, total - cached)
+    }
+
+    private var claudeCost: Double {
+        ClaudeClassifier.estimatedCost(photos: claudePhotos, model: organize.data.claudeModel)
+    }
+
+    private var claudeEstimate: String {
         let model = organize.data.claudeModel
-        let cost = ClaudeClassifier.formatCost(ClaudeClassifier.estimatedCost(photos: photos, model: model))
-        return "\(model.title) · הערכת עלות: \(cost) ל-\(Format.number(photos)) תמונות.\nתמונות מוקטנות נשלחות ל-Anthropic לצורך המיון."
+        let cost = ClaudeClassifier.formatCost(claudeCost)
+        return "\(model.title) · הערכת עלות: \(cost) ל-\(Format.number(claudePhotos)) תמונות.\nתמונות מוקטנות נשלחות ל-Anthropic לצורך המיון."
     }
 
     private var mosaicWall: some View {

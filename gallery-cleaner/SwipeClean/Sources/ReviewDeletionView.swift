@@ -145,6 +145,8 @@ struct ReviewDeletionView: View {
                 }
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(asset.mediaType == .video ? "סרטון מסומן למחיקה" : "תמונה מסומנת למחיקה")
+        .accessibilityHint("הקש כדי להשאיר אותה")
         .accessibilityIdentifier("summary.thumb")
     }
 

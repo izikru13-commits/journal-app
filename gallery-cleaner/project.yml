@@ -16,6 +16,8 @@ targets:
     sources:
       - SwipeClean/Sources
       - SwipeClean/Resources
+      - path: SwipeClean/PrivacyInfo.xcprivacy
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.swipeclean.app
@@ -38,7 +40,7 @@ targets:
           - UIInterfaceOrientationPortrait
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
-        NSPhotoLibraryUsageDescription: האפליקציה צריכה גישה לגלריה כדי להציג לך תמונות וסרטונים לסקירה. התמונות לא יוצאות מהטלפון ושום דבר לא נמחק בלי אישור שלך.
+        NSPhotoLibraryUsageDescription: האפליקציה צריכה גישה לגלריה כדי לעזור לך לנקות ולסדר אותה. התמונות נשארות בטלפון ושום דבר לא נמחק בלי אישור שלך. רק אם תפעיל מיון עם Claude, יישלחו ל-Anthropic תמונות מוקטנות לצורך המיון.
         PHPhotoLibraryPreventAutomaticLimitedAccessAlert: true
   SwipeCleanTests:
     type: bundle.unit-test

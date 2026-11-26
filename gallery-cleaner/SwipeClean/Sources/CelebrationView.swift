@@ -7,6 +7,9 @@ struct CelebrationView: View {
 
     @State private var storage = StorageInfo.current()
     @State private var appeared = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 38
+    @ScaledMetric(relativeTo: .largeTitle) private var amountSize: CGFloat = 86
 
     var body: some View {
         ZStack {
@@ -14,14 +17,16 @@ struct CelebrationView: View {
                            center: .center, startRadius: 20, endRadius: 600)
                 .ignoresSafeArea()
 
-            ConfettiView()
+            if !reduceMotion { ConfettiView() }
 
             VStack(spacing: 18) {
                 Spacer()
                 Text("התפנו")
-                    .font(.system(size: 38, weight: .heavy))
+                    .font(.system(size: titleSize, weight: .heavy))
                 Text(Format.bytes(freedBytes))
-                    .font(.system(size: 86, weight: .heavy, design: .rounded))
+                    .font(.system(size: amountSize, weight: .heavy, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
                     .scaleEffect(appeared ? 1 : 0.4)
                     .opacity(appeared ? 1 : 0)
 

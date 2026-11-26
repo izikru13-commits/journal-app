@@ -6,6 +6,7 @@ struct OrganizeScanView: View {
     @ObservedObject var engine: OrganizeEngine
     let onClose: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .title2) private var statSize: CGFloat = 24
 
     private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
 
@@ -25,6 +26,7 @@ struct OrganizeScanView: View {
                             .padding(10)
                             .background(.ultraThinMaterial, in: Circle())
                     }
+                    .accessibilityLabel("עצור וסגור")
                     .accessibilityIdentifier("organize.scanClose")
                 }
                 .padding(.horizontal, 16)
@@ -103,18 +105,21 @@ struct OrganizeScanView: View {
     private func statTile(_ value: String, _ label: String, _ color: Color, id: String) -> some View {
         VStack(spacing: 2) {
             Text(value)
-                .font(.system(size: 24, weight: .heavy, design: .rounded))
+                .font(.system(size: statSize, weight: .heavy, design: .rounded))
                 .foregroundStyle(color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .contentTransition(.numericText())
-                .accessibilityIdentifier(id)
             Text(label)
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(Theme.subtle)
                 .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(label): \(value)")
+        .accessibilityIdentifier(id)
     }
 
     private var captionPill: some View {
@@ -147,6 +152,7 @@ struct OrganizeScanView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .allowsHitTesting(false)
+        .accessibilityHidden(true)
         .environment(\.layoutDirection, .leftToRight)
     }
 
@@ -238,6 +244,8 @@ struct AlbumCard: View {
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(kind.color.opacity(0.85), lineWidth: 1.5))
         .shadow(color: kind.color.opacity(0.45), radius: 10)
         .opacity(dimmed ? 0.4 : 1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title), \(Format.number(count)) תמונות\(dimmed ? ", לא נבחר" : "")")
     }
 }
 

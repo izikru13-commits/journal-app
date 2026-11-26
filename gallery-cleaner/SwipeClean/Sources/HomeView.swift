@@ -24,6 +24,7 @@ struct HomeView: View {
     @State private var flow: CleanupFlow?
     @State private var showSettings = false
     @State private var storage = StorageInfo.current()
+    @ScaledMetric(relativeTo: .largeTitle) private var totalSize: CGFloat = 54
 
     var body: some View {
         ScrollView {
@@ -89,6 +90,7 @@ struct HomeView: View {
                     .padding(10)
                     .background(Theme.card, in: Circle())
             }
+            .accessibilityLabel("הגדרות")
         }
         .padding(.top, 12)
     }
@@ -156,7 +158,9 @@ struct HomeView: View {
     private var storageCard: some View {
         VStack(spacing: 12) {
             Text(Format.number(library.totalCount))
-                .font(.system(size: 54, weight: .heavy, design: .rounded))
+                .font(.system(size: totalSize, weight: .heavy, design: .rounded))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .accessibilityIdentifier("home.total")
                 .contentTransition(.numericText())
             Text("תמונות וסרטונים בגלריה")

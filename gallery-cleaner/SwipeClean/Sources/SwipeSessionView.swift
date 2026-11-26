@@ -191,7 +191,8 @@ struct SwipeSessionView: View {
 
     private var controls: some View {
         HStack(spacing: 18) {
-            CircleButton(icon: "arrow.uturn.backward", color: Color(white: 0.85), iconColor: Color(white: 0.35), size: 52) {
+            CircleButton(icon: "arrow.uturn.backward", color: Color(white: 0.85), iconColor: Color(white: 0.35), size: 52,
+                         label: "בטל את הפעולה האחרונה") {
                 Haptics.impact(.light)
                 vm.undo()
             }
@@ -199,11 +200,11 @@ struct SwipeSessionView: View {
             .disabled(!vm.canUndo || isFlying)
             .opacity(vm.canUndo ? 1 : 0.4)
 
-            CircleButton(icon: "xmark", color: Theme.delete, size: 72) { fly(.delete) }
+            CircleButton(icon: "xmark", color: Theme.delete, size: 72, label: "למחיקה") { fly(.delete) }
                 .accessibilityIdentifier("action.delete")
-            CircleButton(icon: "star.fill", color: Theme.favorite, size: 62) { fly(.favorite) }
+            CircleButton(icon: "star.fill", color: Theme.favorite, size: 62, label: "למועדפים") { fly(.favorite) }
                 .accessibilityIdentifier("action.favorite")
-            CircleButton(icon: "checkmark", color: Theme.keep, size: 72) { fly(.keep) }
+            CircleButton(icon: "checkmark", color: Theme.keep, size: 72, label: "לשמור") { fly(.keep) }
                 .accessibilityIdentifier("action.keep")
         }
         .disabled(vm.queue.isEmpty)
@@ -326,6 +327,8 @@ struct CircleButton: View {
     let color: Color
     var iconColor: Color = .white
     var size: CGFloat = 64
+    /// What VoiceOver says for this icon-only button.
+    let label: String
     let action: () -> Void
 
     var body: some View {
@@ -338,6 +341,7 @@ struct CircleButton: View {
                 .shadow(color: color.opacity(0.45), radius: 10, y: 4)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 }
 

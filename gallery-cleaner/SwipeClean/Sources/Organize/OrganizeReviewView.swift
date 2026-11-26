@@ -11,6 +11,7 @@ struct OrganizeReviewView: View {
 
     @State private var opened: AlbumRef?
     @State private var appeared = false
+    @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 34
 
     private struct AlbumRef: Identifiable { let id: String }
 
@@ -79,6 +80,7 @@ struct OrganizeReviewView: View {
             ZStack {
                 Circle()
                     .fill(Theme.aurora)
+                    .accessibilityHidden(true)
                     .frame(width: 96, height: 96)
                     .shadow(color: Theme.glow.opacity(0.8), radius: 24)
                 Image(systemName: "checkmark")
@@ -90,7 +92,7 @@ struct OrganizeReviewView: View {
             .padding(.top, 30)
 
             Text("הגלריה מסודרת")
-                .font(.system(size: 34, weight: .heavy))
+                .font(.system(size: titleSize, weight: .heavy))
                 .accessibilityIdentifier("organize.doneTitle")
             Text(summary)
                 .font(.subheadline.weight(.semibold))
@@ -139,6 +141,7 @@ struct OrganizeReviewView: View {
                       dimmed: !album.included)
         }
         .buttonStyle(.plain)
+        .accessibilityHint("פותח את האלבום")
         .accessibilityIdentifier("organize.album")
     }
 
@@ -240,6 +243,9 @@ struct AlbumDetailView: View {
                 Label(album.title, systemImage: album.kind.icon)
                     .font(.title2.weight(.heavy))
                     .foregroundStyle(album.kind.color)
+                Toggle("למחוק את התמונות באלבום הזה", isOn: includedBinding)
+                    .tint(Theme.delete)
+                    .accessibilityIdentifier("album.include")
             } else {
                 TextField("שם האלבום", text: titleBinding)
                     .font(.title2.weight(.heavy))
@@ -289,8 +295,21 @@ struct AlbumDetailView: View {
                     }
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(thumbLabel(asset: asset, removed: removed, deletion: deletion))
             .accessibilityIdentifier("album.thumb")
         }
+    }
+
+    private func thumbLabel(asset: PHAsset, removed: Bool, deletion: Bool) -> String {
+        let what = asset.mediaType == .video ? "סרטון" : "תמונה"
+        let date = Format.date(asset.creationDate)
+        let state: String
+        if deletion {
+            state = removed ? "נשארת. הקש כדי לסמן למחיקה" : "מסומנת למחיקה. הקש כדי להשאיר"
+        } else {
+            state = removed ? "הוצאה מהאלבום. הקש כדי להחזיר" : "באלבום. הקש כדי להוציא"
+        }
+        return date.isEmpty ? "\(what), \(state)" : "\(what) מ-\(date), \(state)"
     }
 
     private func badge(removed: Bool, deletion: Bool) -> String {

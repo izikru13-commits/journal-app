@@ -46,7 +46,13 @@ struct SettingsView: View {
                 Section {
                     Button("איפוס ההתקדמות", role: .destructive) { confirmReset = true }
                 } footer: {
-                    Text("מוחק את רשימת הפריטים שכבר נסקרו, הרצף והסטטיסטיקות. לא מוחק שום תמונה.")
+                    Text("מוחק את רשימת הפריטים שכבר נסקרו, הרצף, הסטטיסטיקות ותוצאות הסידור החכם. לא מוחק שום תמונה ולא את האלבומים שכבר נוצרו.")
+                }
+
+                Section("פרטיות ונגישות") {
+                    NavigationLink("מדיניות פרטיות") { PrivacyPolicyView() }
+                        .accessibilityIdentifier("settings.privacy")
+                    NavigationLink("הצהרת נגישות") { AccessibilityStatementView() }
                 }
 
                 Section("איך זה עובד") {
@@ -64,8 +70,13 @@ struct SettingsView: View {
                     Button("סגור") { dismiss() }
                 }
             }
-            .confirmationDialog("לאפס את כל ההתקדמות?", isPresented: $confirmReset, titleVisibility: .visible) {
-                Button("איפוס", role: .destructive) { store.resetProgress(); reschedule() }
+            .confirmationDialog("לאפס את כל ההתקדמות ואת תוצאות הסידור החכם?", isPresented: $confirmReset,
+                                titleVisibility: .visible) {
+                Button("איפוס", role: .destructive) {
+                    store.resetProgress()
+                    organize.resetCache()
+                    reschedule()
+                }
             }
         }
         .preferredColorScheme(.dark)

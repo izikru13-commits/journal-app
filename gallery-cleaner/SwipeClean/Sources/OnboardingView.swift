@@ -16,8 +16,8 @@ struct OnboardingView: View {
                     .tag(0)
                 OnboardingPage(icon: "lock.fill", iconColor: Theme.keep,
                                title: "התמונות שלך",
-                               highlight: ("לא יוצאות מהטלפון", Theme.keep),
-                               subtitle: "בלי חשבון · בלי העלאה לענן")
+                               highlight: ("נשארות בטלפון", Theme.keep),
+                               subtitle: "בלי חשבון · בלי שרת\nמיון עם Claude רק אם תפעיל אותו בהגדרות")
                     .tag(1)
                 OnboardingPage(icon: "checkmark.shield.fill", iconColor: Theme.indigo,
                                title: "שום דבר לא נמחק",
@@ -72,11 +72,13 @@ private struct OnboardingPage: View {
     let title: String
     let highlight: (String, Color)?
     let subtitle: String
+    @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 40
 
     var body: some View {
         VStack(spacing: 22) {
             Spacer()
             Image(systemName: icon)
+                .accessibilityHidden(true)
                 .font(.system(size: 84))
                 .foregroundStyle(iconColor)
                 .frame(width: 160, height: 160)
@@ -84,10 +86,10 @@ private struct OnboardingPage: View {
                             in: RoundedRectangle(cornerRadius: 40, style: .continuous))
             VStack(spacing: 6) {
                 Text(title)
-                    .font(.system(size: 40, weight: .heavy))
+                    .font(.system(size: titleSize, weight: .heavy))
                 if let highlight {
                     Text(highlight.0)
-                        .font(.system(size: 40, weight: .heavy))
+                        .font(.system(size: titleSize, weight: .heavy))
                         .foregroundStyle(highlight.1)
                 }
             }

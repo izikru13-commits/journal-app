@@ -66,6 +66,12 @@ final class OrganizeStore: ObservableObject {
         saveQueue.async {
             if let raw = try? JSONEncoder().encode(snapshot) {
                 try? raw.write(to: url, options: .atomic)
+                // It's a cache that a rescan rebuilds, and it describes the user's photos: keep it out of backups.
+                // (An atomic write replaces the file, so the flag is set again after every save.)
+                var values = URLResourceValues()
+                values.isExcludedFromBackup = true
+                var target = url
+                try? target.setResourceValues(values)
             }
         }
     }
@@ -84,6 +90,17 @@ final class OrganizeStore: ObservableObject {
     func storeAnalyses(_ new: [String: AssetAnalysis]) {
         guard !new.isEmpty else { return }
         update { $0.analyses.merge(new) { _, latest in latest } }
+    }
+
+    /// Forgets everything learned about the photos (keeps settings and the albums already created in Photos,
+    /// so a later run adds to them instead of creating duplicates).
+    func resetCache() {
+        update {
+            $0.analyses = [:]
+            $0.placeNames = [:]
+            $0.lastRun = nil
+            $0.lastAlbumCount = 0
+        }
     }
 
     /// Drops cache entries for photos that are no longer in the library.

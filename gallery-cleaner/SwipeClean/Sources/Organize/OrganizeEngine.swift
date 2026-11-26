@@ -493,7 +493,9 @@ final class OrganizeEngine: ObservableObject {
             return ca != cb ? ca > cb : a.id < b.id
         }
         review = sorted.map { key in
-            ReviewAlbum(key: key, title: title(for: key), ids: byKey[key] ?? [], subtitle: subtitle(for: key))
+            // Claude's "unnecessary" verdict is a judgment call: the user opts in to deleting it.
+            ReviewAlbum(key: key, title: title(for: key), ids: byKey[key] ?? [], subtitle: subtitle(for: key),
+                        included: key.kind != .junk)
         }
         let shown = review.reduce(0) { $0 + $1.ids.count }
         unsortedCount = max(0, assignment.count - shown)
@@ -509,7 +511,7 @@ final class OrganizeEngine: ObservableObject {
         case .duplicates:
             return "עותקים כפולים ותמונות מטושטשות. התמונה הטובה מכל קבוצה נשמרת."
         case .junk:
-            return "צילומים בטעות, מסכים שחורים וקודים חד-פעמיים (לפי Claude)."
+            return "צילומים בטעות, מסכים שחורים וקודים חד-פעמיים, לפי Claude. לא נמחקים אלא אם תסמן את האלבום."
         default:
             return nil
         }

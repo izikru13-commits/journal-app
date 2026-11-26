@@ -107,5 +107,15 @@ final class OrganizeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["home.organize"].waitForExistence(timeout: 10))
         sleep(1)
         snap("27-home-after-organize")
+
+        // Settings → privacy policy (reachable from the app, as the App Store requires).
+        app.buttons["הגדרות"].tap()
+        let privacy = app.buttons["settings.privacy"]
+        // The link is near the bottom of the settings list, which only builds rows on screen.
+        for _ in 0..<4 where !privacy.waitForExistence(timeout: 1) { app.swipeUp() }
+        XCTAssertTrue(privacy.waitForExistence(timeout: 5))
+        privacy.tap()
+        XCTAssertTrue(app.staticTexts["בקצרה"].waitForExistence(timeout: 5))
+        snap("28-privacy-policy")
     }
 }
