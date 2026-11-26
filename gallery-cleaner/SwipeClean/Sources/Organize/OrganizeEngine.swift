@@ -195,9 +195,10 @@ final class OrganizeEngine: ObservableObject {
 
     private func scan(classifier: ClaudeClassifier?) async {
         var index = 0
-        // Claude needs full batches; on the device smaller chunks keep the live screen moving.
-        let chunkSize = classifier != nil ? ClaudeClassifier.batchSize : 8
+        // Claude needs full batches; on the device smaller chunks keep the live screen moving
+        // (smallest in UI tests, where the scan is slowed down so a screenshot can catch it mid-way).
         let slowDown = AppEnvironment.isUITesting
+        let chunkSize = classifier != nil ? ClaudeClassifier.batchSize : (slowDown ? 4 : 8)
 
         func nextChunk() -> [WorkItem]? {
             guard index < order.count else { return nil }

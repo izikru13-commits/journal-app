@@ -62,7 +62,7 @@ final class OrganizeUITests: XCTestCase {
 
         // The UI-test build slows the scan down so it can be captured mid-way. A screenshot doesn't
         // query the app, so it never waits for the busy scan screen to become idle.
-        sleep(5)
+        sleep(7)
         snap("22-organize-scanning")
 
         let done = app.staticTexts["organize.doneTitle"]
@@ -109,7 +109,8 @@ final class OrganizeUITests: XCTestCase {
 
         // Settings → privacy policy (reachable from the app, as the App Store requires).
         app.buttons["הגדרות"].tap()
-        let privacy = app.buttons["settings.privacy"]
+        // A NavigationLink in a settings list is a cell, not a button, on recent iOS: match any element type.
+        let privacy = app.descendants(matching: .any).matching(identifier: "settings.privacy").firstMatch
         // The link is near the bottom of the settings list, which only builds rows on screen.
         for _ in 0..<4 where !privacy.waitForExistence(timeout: 1) { app.swipeUp() }
         XCTAssertTrue(privacy.waitForExistence(timeout: 5))
