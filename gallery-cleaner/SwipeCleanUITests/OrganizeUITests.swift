@@ -47,10 +47,9 @@ final class OrganizeUITests: XCTestCase {
         let next = app.buttons["onboarding.next"]
         XCTAssertTrue(next.waitForExistence(timeout: 15))
         next.tap(); next.tap(); next.tap()
-        acceptSystemAlert(timeout: 3)
 
         let card = app.buttons["home.organize"]
-        XCTAssertTrue(card.waitForExistence(timeout: 20), "home should offer smart organize")
+        XCTAssertTrue(waitForHome(card), "home should offer smart organize")
         sleep(1)
         snap("20-home-with-organize")
         card.tap()

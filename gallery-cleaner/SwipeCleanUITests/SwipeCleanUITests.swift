@@ -62,11 +62,10 @@ final class SwipeCleanUITests: XCTestCase {
         next.tap()
         snap("03-onboarding-safety")
         next.tap()
-        acceptSystemAlert(timeout: 3)
 
-        // Home
+        // Home (approving the Photos prompt whenever it appears)
         let start = app.buttons["home.start"]
-        XCTAssertTrue(start.waitForExistence(timeout: 20), "home screen should appear after granting access")
+        XCTAssertTrue(waitForHome(start), "home screen should appear after granting access")
         let total = app.staticTexts["home.total"]
         let counted = NSPredicate(format: "label != '0'")
         expectation(for: counted, evaluatedWith: total)
@@ -141,10 +140,9 @@ final class SwipeCleanUITests: XCTestCase {
         let next = app.buttons["onboarding.next"]
         XCTAssertTrue(next.waitForExistence(timeout: 15))
         next.tap(); next.tap(); next.tap()
-        acceptSystemAlert(timeout: 3)
 
         let start = app.buttons["home.start"]
-        XCTAssertTrue(start.waitForExistence(timeout: 20))
+        XCTAssertTrue(waitForHome(start))
         start.tap()
         XCTAssertTrue(topCard.waitForExistence(timeout: 20))
         let firstSource = topCard.label
