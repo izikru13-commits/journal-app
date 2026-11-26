@@ -3,11 +3,13 @@ import SwiftUI
 enum CleanupFlow: Identifiable, Equatable {
     case session(MediaCategory)
     case review
+    case organize
 
     var id: String {
         switch self {
         case .session(let c): return "session-\(c.rawValue)"
         case .review: return "review"
+        case .organize: return "organize"
         }
     }
 }
@@ -15,6 +17,7 @@ enum CleanupFlow: Identifiable, Equatable {
 struct HomeView: View {
     @EnvironmentObject private var store: ProgressStore
     @EnvironmentObject private var library: PhotoLibraryService
+    @EnvironmentObject private var organize: OrganizeStore
     @Environment(\.openURL) private var openURL
 
     @State private var category: MediaCategory = .all
@@ -26,6 +29,7 @@ struct HomeView: View {
         ScrollView {
             VStack(spacing: 16) {
                 header
+                organizeCard
                 if library.authStatus == .limited { limitedBanner }
                 storageCard
                 streakCard
@@ -42,13 +46,21 @@ struct HomeView: View {
             SettingsView()
                 .environmentObject(store)
                 .environmentObject(library)
+                .environmentObject(organize)
                 .environment(\.layoutDirection, .rightToLeft)
         }
         .fullScreenCover(item: $flow, onDismiss: refresh) { flow in
-            CleanupFlowView(flow: flow, store: store, library: library) { self.flow = nil }
-                .environmentObject(store)
-                .environmentObject(library)
-                .environment(\.layoutDirection, .rightToLeft)
+            Group {
+                if flow == .organize {
+                    OrganizeFlowView(organize: organize) { self.flow = nil }
+                } else {
+                    CleanupFlowView(flow: flow, store: store, library: library) { self.flow = nil }
+                }
+            }
+            .environmentObject(store)
+            .environmentObject(library)
+            .environmentObject(organize)
+            .environment(\.layoutDirection, .rightToLeft)
         }
         .onAppear(perform: refresh)
     }
@@ -79,6 +91,51 @@ struct HomeView: View {
             }
         }
         .padding(.top, 12)
+    }
+
+    private var organizeCard: some View {
+        Button {
+            Haptics.impact(.light)
+            flow = .organize
+        } label: {
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle()
+                        .fill(Theme.aurora)
+                        .frame(width: 52, height: 52)
+                        .shadow(color: Theme.glow.opacity(0.7), radius: 12)
+                    Image(systemName: "sparkles")
+                        .font(.title2.weight(.bold))
+                        .foregroundStyle(Theme.navyDeep)
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("סידור חכם")
+                        .font(.title3.weight(.heavy))
+                    Text(organizeSubtitle)
+                        .font(.caption)
+                        .foregroundStyle(Theme.subtle)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer()
+                Image(systemName: "chevron.left")
+                    .foregroundStyle(Theme.subtle)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity)
+            .background(LinearGradient(colors: [Theme.navy, Color(red: 0.18, green: 0.15, blue: 0.50)],
+                                       startPoint: .leading, endPoint: .trailing),
+                        in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Theme.glow.opacity(0.5), lineWidth: 1.2))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("home.organize")
+    }
+
+    private var organizeSubtitle: String {
+        if let last = organize.data.lastRun {
+            return "סודר לאחרונה ב-\(Format.date(last)) · \(organize.data.lastAlbumCount) אלבומים"
+        }
+        return "ממיין את כל הגלריה לאלבומים ומוצא כפילויות ותמונות מטושטשות"
     }
 
     private var limitedBanner: some View {

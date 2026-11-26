@@ -4,6 +4,7 @@ import SwiftUI
 struct SwipeCleanApp: App {
     @StateObject private var store = ProgressStore(startFresh: AppEnvironment.isUITesting)
     @StateObject private var library = PhotoLibraryService()
+    @StateObject private var organize = OrganizeStore(startFresh: AppEnvironment.isUITesting)
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
@@ -11,6 +12,7 @@ struct SwipeCleanApp: App {
             RootView()
                 .environmentObject(store)
                 .environmentObject(library)
+                .environmentObject(organize)
                 .environment(\.layoutDirection, .rightToLeft)
                 .environment(\.locale, Locale(identifier: "he_IL"))
                 .preferredColorScheme(.dark)

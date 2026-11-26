@@ -20,6 +20,23 @@ enum Theme {
         )
         .ignoresSafeArea()
     }
+
+    // Smart organize: deep navy with a cyan → violet glow.
+    static let navy = Color(red: 0.05, green: 0.08, blue: 0.27)
+    static let navyDeep = Color(red: 0.02, green: 0.03, blue: 0.12)
+    static let glow = Color(red: 0.45, green: 0.85, blue: 1.0)
+    static let glowViolet = Color(red: 0.62, green: 0.52, blue: 1.0)
+    static let mint = Color(red: 0.50, green: 0.96, blue: 0.82)
+
+    static var aurora: LinearGradient {
+        LinearGradient(colors: [mint, glow, glowViolet], startPoint: .leading, endPoint: .trailing)
+    }
+
+    static var organizeBackground: some View {
+        RadialGradient(colors: [Color(red: 0.10, green: 0.16, blue: 0.45), navy, navyDeep],
+                       center: .center, startRadius: 20, endRadius: 700)
+            .ignoresSafeArea()
+    }
 }
 
 struct CardBackground: ViewModifier {

@@ -3,8 +3,11 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject private var store: ProgressStore
     @EnvironmentObject private var library: PhotoLibraryService
+    @EnvironmentObject private var organize: OrganizeStore
     @Environment(\.dismiss) private var dismiss
     @State private var confirmReset = false
+    @State private var keyInput = ""
+    @State private var hasKey = KeychainStore.apiKey != nil
 
     private let goals = [20, 30, 50, 100, 200]
 
@@ -38,6 +41,8 @@ struct SettingsView: View {
                     .pickerStyle(.segmented)
                 }
 
+                claudeSection
+
                 Section {
                     Button("איפוס ההתקדמות", role: .destructive) { confirmReset = true }
                 } footer: {
@@ -64,6 +69,48 @@ struct SettingsView: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+
+    private var claudeSection: some View {
+        Section {
+            if hasKey {
+                Label("מפתח API שמור", systemImage: "checkmark.seal.fill")
+                    .foregroundStyle(Theme.keep)
+                Picker("מודל", selection: modelBinding) {
+                    ForEach(ClaudeModel.allCases) { model in
+                        Text(model.title).tag(model)
+                    }
+                }
+                Button("מחק את המפתח", role: .destructive) {
+                    KeychainStore.apiKey = nil
+                    hasKey = false
+                    organize.update { $0.useClaude = false }
+                }
+            } else {
+                SecureField("מפתח API של Anthropic (sk-ant-…)", text: $keyInput)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .accessibilityIdentifier("settings.claudeKey")
+                Button("שמור מפתח") {
+                    KeychainStore.apiKey = keyInput.trimmingCharacters(in: .whitespacesAndNewlines)
+                    keyInput = ""
+                    hasKey = KeychainStore.apiKey != nil
+                    if hasKey { organize.update { $0.useClaude = true } }
+                }
+                .disabled(keyInput.trimmingCharacters(in: .whitespacesAndNewlines).count < 20)
+            }
+        } header: {
+            Text("סידור חכם עם Claude")
+        } footer: {
+            Text("אופציונלי. בלי מפתח, הסידור החכם רץ כולו על הטלפון. עם מפתח, תמונות מוקטנות (384 פיקסלים) נשלחות ל-Anthropic כדי למיין לקטגוריות כמו עבודה, המלצות מלקוחות וקבלות. העלות לפי השימוש בחשבון שלך – Opus 5.5 בערך 2$ לכל 1,000 תמונות, Haiku 5.5 בערך 5 סנט. המפתח נשמר ב-Keychain של הטלפון.")
+        }
+    }
+
+    private var modelBinding: Binding<ClaudeModel> {
+        Binding(
+            get: { organize.data.claudeModel },
+            set: { value in organize.update { $0.claudeModel = value } }
+        )
     }
 
     private func binding<T>(_ keyPath: WritableKeyPath<ProgressData, T>) -> Binding<T> {

@@ -1,0 +1,109 @@
+import XCTest
+
+/// Smart organize end to end on the simulator library that CI seeds from TestMedia/.
+/// The seed includes a near-duplicate (test-13 = smaller copy of test-03), a blurred copy (test-14)
+/// and GPS-tagged photos: six at home in Tel Aviv and a three-day trip to Athens.
+@MainActor
+final class OrganizeUITests: XCTestCase {
+    private lazy var app: XCUIApplication = {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting"]
+        return app
+    }()
+
+    private func snap(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    @discardableResult
+    private func acceptSystemAlert(timeout: TimeInterval = 5) -> Bool {
+        let labels = ["Allow Full Access", "Allow Access to All Photos", "Delete", "Modify", "Allow", "OK",
+                      "אפשר גישה מלאה", "מחק", "שנה", "אפשר", "אישור"]
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for source in [app, springboard] {
+            let alert = source.alerts.firstMatch
+            if alert.waitForExistence(timeout: timeout) {
+                for label in labels where alert.buttons[label].exists {
+                    alert.buttons[label].tap()
+                    return true
+                }
+                let buttons = alert.buttons
+                if buttons.count > 0 {
+                    buttons.element(boundBy: buttons.count - 1).tap()
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    func testSmartOrganizeFlow() throws {
+        app.launch()
+
+        let next = app.buttons["onboarding.next"]
+        XCTAssertTrue(next.waitForExistence(timeout: 15))
+        next.tap(); next.tap(); next.tap()
+        acceptSystemAlert(timeout: 3)
+
+        let card = app.buttons["home.organize"]
+        XCTAssertTrue(card.waitForExistence(timeout: 20), "home should offer smart organize")
+        sleep(1)
+        snap("20-home-with-organize")
+        card.tap()
+
+        let start = app.buttons["organize.start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 10))
+        sleep(2)
+        snap("21-organize-intro")
+        start.tap()
+
+        // The UI-test build slows the scan down so the animation can be captured.
+        XCTAssertTrue(app.staticTexts["organize.scanned"].waitForExistence(timeout: 10))
+        sleep(2)
+        snap("22-organize-scanning")
+
+        let done = app.staticTexts["organize.doneTitle"]
+        XCTAssertTrue(done.waitForExistence(timeout: 120), "the scan should finish and show the review")
+        sleep(1)
+        snap("23-organize-done")
+
+        // The planted near-duplicate and blurred copy must be suggested for deletion.
+        let delete = app.buttons["organize.delete"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 5), "the duplicate and the blurry copy should be found")
+        XCTAssertTrue(delete.label.hasPrefix("מחק 2 "), "exactly the two planted photos: \(delete.label)")
+
+        let album = app.buttons.matching(identifier: "organize.album").firstMatch
+        XCTAssertTrue(album.waitForExistence(timeout: 5))
+        album.tap()
+        let close = app.buttons["album.close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        sleep(1)
+        snap("24-organize-album")
+        close.tap()
+
+        let create = app.buttons["organize.createAlbums"]
+        if create.waitForExistence(timeout: 3) && create.isEnabled {
+            create.tap()
+            acceptSystemAlert(timeout: 3)
+            expectation(for: NSPredicate(format: "label CONTAINS 'נוצרו'"), evaluatedWith: create)
+            waitForExpectations(timeout: 15)
+            snap("25-organize-albums-created")
+        }
+
+        delete.tap()
+        acceptSystemAlert(timeout: 8)
+        let celebrate = app.buttons["celebration.done"]
+        XCTAssertTrue(celebrate.waitForExistence(timeout: 20), "celebration should appear after deleting")
+        sleep(1)
+        snap("26-organize-celebration")
+        celebrate.tap()
+
+        XCTAssertTrue(app.buttons["home.organize"].waitForExistence(timeout: 10))
+        sleep(1)
+        snap("27-home-after-organize")
+    }
+}

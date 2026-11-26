@@ -203,6 +203,78 @@ final class PhotoLibraryService: ObservableObject {
         }
     }
 
+    struct AlbumRequest {
+        let title: String
+        let ids: [String]
+    }
+
+    /// Creates (or tops up) albums inside one folder in the Photos app. Albums created earlier are reused
+    /// by their stored identifier, and only photos they don't already have are added.
+    /// Returns the folder's identifier and every album's identifier by title, or nil on failure.
+    func createAlbums(folderTitle: String, folderID: String?, existing: [String: String],
+                      albums: [AlbumRequest]) async -> (folderID: String, albumIDs: [String: String])? {
+        struct Plan {
+            let title: String
+            let collection: PHAssetCollection?
+            let assets: [PHAsset]
+        }
+        let folder = folderID.flatMap {
+            PHCollectionList.fetchCollectionLists(withLocalIdentifiers: [$0], options: nil).firstObject
+        }
+        var plans: [Plan] = []
+        for album in albums {
+            let assets = Self.assets(for: album.ids)
+            guard !assets.isEmpty else { continue }
+            if let id = existing[album.title],
+               let collection = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [id], options: nil).firstObject {
+                var already = Set<String>()
+                PHAsset.fetchAssets(in: collection, options: nil).enumerateObjects { a, _, _ in
+                    already.insert(a.localIdentifier)
+                }
+                plans.append(Plan(title: album.title, collection: collection,
+                                  assets: assets.filter { !already.contains($0.localIdentifier) }))
+            } else {
+                plans.append(Plan(title: album.title, collection: nil, assets: assets))
+            }
+        }
+
+        let newFolderID = Box<String?>(folder?.localIdentifier)
+        let albumIDs = Box<[String: String]>(existing)
+        do {
+            try await PHPhotoLibrary.shared().performChanges {
+                let folderRequest: PHCollectionListChangeRequest?
+                if let folder {
+                    folderRequest = PHCollectionListChangeRequest(for: folder)
+                } else {
+                    let request = PHCollectionListChangeRequest.creationRequestForCollectionList(withTitle: folderTitle)
+                    newFolderID.value = request.placeholderForCreatedCollectionList.localIdentifier
+                    folderRequest = request
+                }
+                var placeholders: [PHObjectPlaceholder] = []
+                for plan in plans {
+                    if let collection = plan.collection {
+                        if !plan.assets.isEmpty {
+                            PHAssetCollectionChangeRequest(for: collection)?.addAssets(plan.assets as NSArray)
+                        }
+                    } else {
+                        let request = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: plan.title)
+                        request.addAssets(plan.assets as NSArray)
+                        let placeholder = request.placeholderForCreatedAssetCollection
+                        placeholders.append(placeholder)
+                        albumIDs.value[plan.title] = placeholder.localIdentifier
+                    }
+                }
+                if !placeholders.isEmpty {
+                    folderRequest?.addChildCollections(placeholders as NSArray)
+                }
+            }
+        } catch {
+            return nil
+        }
+        guard let id = newFolderID.value else { return nil }
+        return (id, albumIDs.value)
+    }
+
     /// Deleted items go to "Recently Deleted" in the Photos app for 30 days.
     func delete(ids: [String]) async -> Bool {
         let assets = Self.assets(for: ids)
