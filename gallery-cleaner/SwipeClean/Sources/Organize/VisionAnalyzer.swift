@@ -44,6 +44,8 @@ enum VisionAnalyzer {
     }
 
     private static func prepare(_ request: VNRequest) {
+        // A hint to Vision to keep its resource use down (we scan thousands of photos in the background).
+        request.preferBackgroundProcessing = true
         #if targetEnvironment(simulator)
         // The simulator has no Neural Engine / GPU path for some Vision models.
         request.usesCPUOnly = true

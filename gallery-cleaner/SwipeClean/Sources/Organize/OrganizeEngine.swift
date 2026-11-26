@@ -211,11 +211,16 @@ final class OrganizeEngine: ObservableObject {
             }
         }
 
+        // Vision is CPU-heavy (CPU-only in the simulator). Leave a core for the UI, and run the work below the UI's
+        // priority so the screen stays responsive; one worker in UI tests, where the CI machine is small.
+        let cores = ProcessInfo.processInfo.activeProcessorCount
+        let workers = AppEnvironment.isUITesting ? 1 : max(1, min(3, cores - 1))
+
         await withTaskGroup(of: ChunkResult.self) { group in
-            for _ in 0..<3 {
+            for _ in 0..<workers {
                 guard let chunk = nextChunk() else { break }
                 let c = claudeDisabled ? nil : classifier
-                group.addTask { await OrganizeEngine.process(chunk, classifier: c, slowDown: slowDown) }
+                group.addTask(priority: .utility) { await OrganizeEngine.process(chunk, classifier: c, slowDown: slowDown) }
             }
             while let result = await group.next() {
                 ingest(result)
@@ -225,7 +230,7 @@ final class OrganizeEngine: ObservableObject {
                 }
                 guard let chunk = nextChunk() else { continue }
                 let c = claudeDisabled ? nil : classifier
-                group.addTask { await OrganizeEngine.process(chunk, classifier: c, slowDown: slowDown) }
+                group.addTask(priority: .utility) { await OrganizeEngine.process(chunk, classifier: c, slowDown: slowDown) }
             }
         }
     }
