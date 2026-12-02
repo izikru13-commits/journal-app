@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1e293b">
+    <title>Brain Rot - שומר המוח</title>
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiQnJhaW4gUm90Iiwic2hvcnRfbmFtZSI6IkJyYWluUm90Iiwic3RhcnRfdXJsIjoiYnJhaW5yb3QuaHRtbCIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiYmFja2dyb3VuZF9jb2xvciI6IiMxZTI5M2IiLCJ0aGVtZV9jb2xvciI6IiMxZTI5M2IifQ==">
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap');
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        body {
+            font-family: 'Heebo', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #4B5563 #1F2937;
+        }
+
+        *::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        *::-webkit-scrollbar-track {
+            background: #1F2937;
+        }
+
+        *::-webkit-scrollbar-thumb {
+            background-color: #4B5563;
+            border-radius: 3px;
+        }
+
+        button, a, input, textarea {
+            min-height: 44px;
+        }
+
+        button {
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        @keyframes pulse-slow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        .brain-pulse {
+            animation: pulse-slow 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useCallback } = React;
+
+        const POLL_INTERVAL_MS = 30000;
+        const CONFIG_STORAGE_KEY = 'brainrotLocalConfig';
+
+        // Health tiers - like a video game life bar
+        const TIERS = [
+            { min: 80, emoji: '🧠', label: 'חד כתער', color: 'from-green-500 to-emerald-600', text: 'text-green-400' },
+            { min: 50, emoji: '😐', label: 'מתחיל להתעייף', color: 'from-yellow-500 to-amber-600', text: 'text-yellow-400' },
+            { min: 20, emoji: '🥴', label: 'בתהליך ריקבון', color: 'from-orange-500 to-red-600', text: 'text-orange-400' },
+            { min: 0, emoji: '💀', label: 'Brain Rot מוחלט', color: 'from-red-600 to-red-900', text: 'text-red-500' },
+        ];
+
+        function getTier(health) {
+            return TIERS.find(t => health >= t.min) || TIERS[TIERS.length - 1];
+        }
+
+        function todayKey(timezone) {
+            try {
+                return new Intl.DateTimeFormat('en-CA', { timeZone: timezone || undefined }).format(new Date());
+            } catch (e) {
+                return new Intl.DateTimeFormat('en-CA').format(new Date());
+            }
+        }
+
+        function loadLocalConfig() {
+            try {
+                const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function saveLocalConfig(cfg) {
+            localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(cfg));
+        }
+
+        function rawGistUrl(username, gistId, filename) {
+            return `https://gist.githubusercontent.com/${username}/${gistId}/raw/${filename}?t=${Date.now()}`;
+        }
+
+        // One-time setup: which Gist holds the shared state (see BRAINROT_SETUP.md)
+        function SetupForm({ initial, onSave }) {
+            const [username, setUsername] = useState(initial?.username || '');
+            const [gistId, setGistId] = useState(initial?.gistId || '');
+            const [token, setToken] = useState(initial?.token || '');
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (username.trim() && gistId.trim()) {
+                    onSave({ username: username.trim(), gistId: gistId.trim(), token: token.trim() });
+                }
+            };
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-gray-900 via-slate-900 to-gray-900 text-white flex items-center justify-center p-4">
+                    <div className="max-w-md w-full bg-gray-800/50 backdrop-blur-sm rounded-2xl p-6 md:p-8 border border-gray-700/50 shadow-2xl">
+                        <div className="text-center mb-6">
+                            <div className="text-6xl mb-3">🧠</div>
+                            <h1 className="text-3xl font-bold mb-2 bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">Brain Rot</h1>
+                            <p className="text-gray-400 text-sm">חיבור חד-פעמי ל-Gist שמחזיק את מצב המוח. ראה הוראות ב-BRAINROT_SETUP.md</p>
+                        </div>
+                        <form onSubmit={handleSubmit} className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium mb-2">שם משתמש ב-GitHub</label>
+                                <input
+                                    type="text"
+                                    value={username}
+                                    onChange={(e) => setUsername(e.target.value)}
+                                    placeholder="למשל: neriyaru13"
+                                    className="w-full bg-gray-700 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-green-500"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium mb-2">מזהה ה-Gist (Gist ID)</label>
+                                <input
+                                    type="text"
+                                    value={gistId}
+                                    onChange={(e) => setGistId(e.target.value)}
+                                    placeholder="המחרוזת שאחרי gist.github.com/USERNAME/"
+                                    className="w-full bg-gray-700 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-green-500"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium mb-2">
+                                    טוקן GitHub (אופציונלי - רק לכפתור "איפוס ידני")
+                                </label>
+                                <input
+                                    type="password"
+                                    value={token}
+                                    onChange={(e) => setToken(e.target.value)}
+                                    placeholder="נשמר רק בדפדפן הזה, לא נשלח לשום מקום חוץ מ-GitHub"
+                                    className="w-full bg-gray-700 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-green-500"
+                                />
+                            </div>
+                            <button
+                                type="submit"
+                                className="w-full bg-gradient-to-r from-green-600 to-emerald-600 active:from-green-700 active:to-emerald-700 py-4 rounded-xl font-semibold text-lg transition-all transform active:scale-95"
+                            >
+                                שמור והתחל
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            );
+        }
+
+        function HealthRing({ health, tier }) {
+            const radius = 90;
+            const circumference = 2 * Math.PI * radius;
+            const offset = circumference - (health / 100) * circumference;
+
+            return (
+                <div className="relative w-56 h-56 md:w-64 md:h-64 mx-auto">
+                    <svg className="w-full h-full -rotate-90" viewBox="0 0 220 220">
+                        <circle cx="110" cy="110" r={radius} fill="none" stroke="#374151" strokeWidth="14" />
+                        <circle
+                            cx="110" cy="110" r={radius} fill="none"
+                            stroke="url(#healthGradient)"
+                            strokeWidth="14"
+                            strokeLinecap="round"
+                            strokeDasharray={circumference}
+                            strokeDashoffset={offset}
+                            style={{ transition: 'stroke-dashoffset 0.6s ease' }}
+                        />
+                        <defs>
+                            <linearGradient id="healthGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stopColor={health >= 50 ? '#22c55e' : health >= 20 ? '#f97316' : '#dc2626'} />
+                                <stop offset="100%" stopColor={health >= 50 ? '#10b981' : health >= 20 ? '#dc2626' : '#7f1d1d'} />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                        <div className="text-6xl md:text-7xl brain-pulse">{tier.emoji}</div>
+                        <div className={`text-4xl md:text-5xl font-bold mt-2 ${tier.text}`}>{health}%</div>
+                    </div>
+                </div>
+            );
+        }
+
+        function Dashboard({ config, onEditSettings }) {
+            const [state, setState] = useState(null);
+            const [appConfig, setAppConfig] = useState(null);
+            const [error, setError] = useState(null);
+            const [lastFetched, setLastFetched] = useState(null);
+            const [resetting, setResetting] = useState(false);
+
+            const fetchState = useCallback(async () => {
+                try {
+                    const [stateRes, configRes] = await Promise.all([
+                        fetch(rawGistUrl(config.username, config.gistId, 'state.json'), { cache: 'no-store' }),
+                        fetch(rawGistUrl(config.username, config.gistId, 'config.json'), { cache: 'no-store' }),
+                    ]);
+                    if (!stateRes.ok) throw new Error('לא נמצא state.json ב-Gist (קוד ' + stateRes.status + ')');
+                    const stateJson = await stateRes.json();
+                    const configJson = configRes.ok ? await configRes.json() : { timezone: null, flaggedApps: {} };
+
+                    setAppConfig(configJson);
+
+                    const key = todayKey(configJson.timezone);
+                    if (stateJson.date !== key) {
+                        // No automation has fired yet today - show a fresh brain
+                        setState({ date: key, health: 100, events: [], openSessions: {}, stale: true });
+                    } else {
+                        setState({ ...stateJson, stale: false });
+                    }
+                    setError(null);
+                    setLastFetched(new Date());
+                } catch (e) {
+                    setError(e.message || 'שגיאה בטעינת הנתונים');
+                }
+            }, [config]);
+
+            useEffect(() => {
+                fetchState();
+                const interval = setInterval(fetchState, POLL_INTERVAL_MS);
+                return () => clearInterval(interval);
+            }, [fetchState]);
+
+            const manualReset = async () => {
+                if (!config.token) return;
+                if (!confirm('לאפס את המוח ל-100% עכשיו?')) return;
+                setResetting(true);
+                try {
+                    const key = todayKey(appConfig?.timezone);
+                    const freshState = { date: key, health: 100, events: [], openSessions: {} };
+                    const res = await fetch(`https://api.github.com/gists/${config.gistId}`, {
+                        method: 'PATCH',
+                        headers: {
+                            'Authorization': `token ${config.token}`,
+                            'Accept': 'application/vnd.github+json',
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ files: { 'state.json': { content: JSON.stringify(freshState, null, 2) } } }),
+                    });
+                    if (!res.ok) throw new Error('האיפוס נכשל (קוד ' + res.status + ')');
+                    await fetchState();
+                } catch (e) {
+                    setError(e.message || 'שגיאה באיפוס');
+                } finally {
+                    setResetting(false);
+                }
+            };
+
+            const tier = state ? getTier(state.health) : TIERS[0];
+            const flaggedApps = appConfig?.flaggedApps ? Object.keys(appConfig.flaggedApps) : [];
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-gray-900 via-slate-900 to-gray-900 text-white p-4 md:p-8 pb-24 md:pb-8">
+                    <div className="max-w-2xl mx-auto">
+                        <div className="text-center mb-6 md:mb-8">
+                            <h1 className="text-3xl md:text-5xl font-bold mb-2 bg-gradient-to-r from-green-400 via-emerald-400 to-teal-400 bg-clip-text text-transparent">
+                                Brain Rot
+                            </h1>
+                            <p className="text-gray-400 text-sm md:text-base">חיי המוח מתחילים ב-100% כל בוקר ונשחקים ככל שאתה גולל</p>
+                        </div>
+
+                        {error && (
+                            <div className="bg-red-900/30 border border-red-700/50 rounded-xl p-4 mb-6 text-red-300 text-sm">
+                                ⚠️ {error}
+                            </div>
+                        )}
+
+                        {state && (
+                            <>
+                                <div className="bg-gray-800/50 backdrop-blur-sm rounded-2xl p-6 md:p-8 mb-6 border border-gray-700/50 shadow-xl">
+                                    <HealthRing health={state.health} tier={tier} />
+                                    <p className={`text-center mt-4 text-lg md:text-xl font-semibold ${tier.text}`}>{tier.label}</p>
+                                    {state.stale && (
+                                        <p className="text-center mt-2 text-xs text-gray-500">עדיין לא התקבל אירוע היום - מציג 100% כברירת מחדל</p>
+                                    )}
+                                </div>
+
+                                <div className="bg-gray-800/50 backdrop-blur-sm rounded-2xl p-5 md:p-6 mb-6 border border-gray-700/50 shadow-xl">
+                                    <h2 className="text-lg md:text-xl font-semibold mb-4">📋 יומן היום</h2>
+                                    {state.events && state.events.length > 0 ? (
+                                        <div className="space-y-2 max-h-64 overflow-y-auto">
+                                            {[...state.events].reverse().map((ev, i) => (
+                                                <div key={i} className="flex items-center justify-between text-sm bg-gray-700/40 rounded-lg px-3 py-2">
+                                                    <span>{ev.type === 'open' ? '📲 נפתח' : '✅ נסגר'} — {ev.app}</span>
+                                                    <span className="text-gray-400">{new Date(ev.ts).toLocaleTimeString('he-IL')}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <p className="text-gray-500 text-sm">אין עדיין אירועים היום 🎉</p>
+                                    )}
+                                </div>
+
+                                <div className="bg-gray-800/50 backdrop-blur-sm rounded-2xl p-5 md:p-6 mb-6 border border-gray-700/50 shadow-xl">
+                                    <h2 className="text-lg md:text-xl font-semibold mb-3">🚫 אפליקציות מסומנות</h2>
+                                    {flaggedApps.length > 0 ? (
+                                        <div className="flex flex-wrap gap-2">
+                                            {flaggedApps.map(app => (
+                                                <span key={app} className="bg-gray-700/60 px-3 py-1.5 rounded-full text-sm">{app}</span>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <p className="text-gray-500 text-sm">עדיין לא הוגדרו אפליקציות ב-config.json של ה-Gist (ראה BRAINROT_SETUP.md)</p>
+                                    )}
+                                </div>
+
+                                {config.token && (
+                                    <button
+                                        onClick={manualReset}
+                                        disabled={resetting}
+                                        className="w-full bg-gradient-to-r from-blue-600 to-purple-600 active:from-blue-700 active:to-purple-700 py-3 rounded-xl font-semibold mb-4 transition-all transform active:scale-95 disabled:opacity-50"
+                                    >
+                                        {resetting ? 'מאפס...' : '🔄 איפוס ידני ל-100%'}
+                                    </button>
+                                )}
+                            </>
+                        )}
+
+                        <div className="flex items-center justify-between text-xs text-gray-500 mt-4">
+                            <span>{lastFetched ? `עודכן לאחרונה: ${lastFetched.toLocaleTimeString('he-IL')}` : 'טוען...'}</span>
+                            <button onClick={onEditSettings} className="underline hover:text-gray-300">הגדרות חיבור</button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function BrainRotApp() {
+            const [config, setConfig] = useState(() => loadLocalConfig());
+            const [editingSettings, setEditingSettings] = useState(false);
+
+            if (!config || editingSettings) {
+                return (
+                    <SetupForm
+                        initial={config}
+                        onSave={(cfg) => {
+                            saveLocalConfig(cfg);
+                            setConfig(cfg);
+                            setEditingSettings(false);
+                        }}
+                    />
+                );
+            }
+
+            return <Dashboard config={config} onEditSettings={() => setEditingSettings(true)} />;
+        }
+
+        ReactDOM.render(<BrainRotApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>
