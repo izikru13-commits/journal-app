@@ -18,6 +18,8 @@ concurrency:
 jobs:
   build:
     runs-on: macos-15
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: rega
@@ -52,6 +54,40 @@ jobs:
         if: always()
         run: |
           grep -E "/rega/(App|Shared|Extensions|Tests|UITests)/.*warning:" build-device.log | sort -u || echo "No warnings in Rega sources"
+
+      - name: Package IPA with entitlements embedded
+        run: |
+          set -euo pipefail
+          APP=build/Build/Products/Release-iphoneos/Rega.app
+          # Ad-hoc sign inside-out so the entitlements (Family Controls, App Group, NFC) travel
+          # inside the binaries; Sideloadly/Xcode re-sign with the real team and keep them.
+          for EXT in ShieldConfiguration ShieldAction Monitor Report Widget; do
+            codesign -f -s - --entitlements "Extensions/$EXT/$EXT.entitlements" "$APP/PlugIns/Rega$EXT.appex"
+          done
+          codesign -f -s - --entitlements App/Rega.entitlements "$APP"
+          for B in "$APP" "$APP"/PlugIns/*.appex; do
+            echo "== $B"; codesign -d --entitlements - --xml "$B" 2>/dev/null | plutil -p - || true
+          done
+          rm -rf Payload && mkdir Payload && cp -R "$APP" Payload/
+          zip -qry Rega.ipa Payload
+          ls -la Rega.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rega-ipa
+          path: rega/Rega.ipa
+
+      - name: Publish IPA to the rega-latest release
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/claude/rega'))
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete rega-latest --yes --cleanup-tag || true
+          gh release create rega-latest Rega.ipa \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Rega – latest build" \
+            --notes "Built from $GITHUB_SHA. Install from Windows with Sideloadly: see rega/README.md."
 
       - name: Upload build log
         if: always()

@@ -18,8 +18,12 @@ be verified on the iPhone (see the device checklist in `README.md`).
 
 ## Deviations and platform limits (honest list)
 
-* **Built and tested in CI, not on your Mac.** The cloud session has no Xcode/Homebrew/iPhone.
-  `scripts/setup.sh` runs the requested toolchain checks on your Mac.
+* **No Mac.** The owner uses Windows. CI builds on a macOS runner, embeds the entitlements with an
+  ad-hoc signature and publishes `Rega.ipa` to the `rega-latest` GitHub release; it is installed with
+  Sideloadly and the paid developer Apple ID. Whether Sideloadly carries the Family Controls
+  entitlement into the re-signed build is the one step that can only be confirmed on the phone. If it
+  doesn't, the fallback is a CI-signed development build using an App Store Connect API key.
+  `scripts/setup.sh` / `install-device.sh` remain for building on a Mac.
 * **Shield → app.** No public API lets a shield open an app. ShieldAction posts a local
   notification; tapping it opens the intervention (as specified).
 * **Attempt counting.** The ShieldConfiguration extension counts shield displays (10 s
